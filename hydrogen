@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hydrogen Atom Orbitals by Nayan Chakrabarty Sajib </title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #60a5fa;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        .plot-container {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        #plot {
+            width: 100%;
+            height: 600px;
+            border-radius: 10px;
+        }
+        
+        .controls {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .control-item {
+            background: rgba(51, 65, 85, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #60a5fa;
+        }
+        
+        .orbital-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #334155;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-1s { border-top: 5px solid #3b82f6; }
+        .card-2s { border-top: 5px solid #ef4444; }
+        .card-3s { border-top: 5px solid #8b5cf6; }
+        
+        .card h3 {
+            color: #f8fafc;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .card li {
+            padding: 8px 0;
+            border-bottom: 1px solid #334155;
+            color: #cbd5e1;
+        }
+        
+        .card li:last-child {
+            border-bottom: none;
+        }
+        
+        .formula {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            color: #fbbf24;
+            font-size: 0.9em;
+            border-left: 3px solid #f59e0b;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 0.9em;
+            border-top: 1px solid #334155;
+        }
+        
+        .highlight {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            #plot {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hydrogen Atom: ψ² vs r <br>
+                (This site is dedicated to Niloy Chakrabarty Swacha)</h1>
+            <p class="subtitle">Probability Density of 1s, 2s, and 3s Orbitals</p>
+            <p>Visualizing quantum mechanical probability distributions around the nucleus</p>
+        </header>
+        
+        <div class="plot-container">
+            <div id="plot"></div>
+        </div>
+        
+        <div class="controls">
+            <h2>Graph Controls</h2>
+            <div class="control-group">
+                <div class="control-item">
+                    <h4>X-axis Range</h4>
+                    <p>Current: 0 to 20 a₀</p>
+                    <p>a₀ = Bohr radius (0.529 Å)</p>
+                </div>
+                <div class="control-item">
+                    <h4>Orbital Equations</h4>
+                    <div class="formula">
+                        ψ²<sub>1s</sub> = (1/πa³)e⁻²ʳ/ᵃ<br>
+                        ψ²<sub>2s</sub> = (1/32πa³)(2-r/a)²e⁻ʳ/ᵃ<br>
+                        ψ²<sub>3s</sub> = (1/243πa³)[27-18r/a+2(r/a)²]²e⁻²ʳ/³ᵃ
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="orbital-cards">
+            <div class="card card-1s">
+                <h3>1s Orbital</h3>
+                <ul>
+                    <li><span class="highlight">Color:</span> Blue</li>
+                    <li><span class="highlight">Radial Nodes:</span> 0</li>
+                    <li><span class="highlight">Maximum ψ²:</span> At nucleus (r=0)</li>
+                    <li><span class="highlight">ψ²(0):</span> ≈ 0.318</li>
+                    <li><span class="highlight">Properties:</span> Closest to nucleus, highest penetration</li>
+                </ul>
+            </div>
+            
+            <div class="card card-2s">
+                <h3>2s Orbital</h3>
+                <ul>
+                    <li><span class="highlight">Color:</span> Red</li>
+                    <li><span class="highlight">Radial Nodes:</span> 1</li>
+                    <li><span class="highlight">Node Position:</span> r = 2a₀</li>
+                    <li><span class="highlight">ψ²(0):</span> ≈ 0.020</li>
+                    <li><span class="highlight">Properties:</span> Inner and outer lobe, one spherical node</li>
+                </ul>
+            </div>
+            
+            <div class="card card-3s">
+                <h3>3s Orbital</h3>
+                <ul>
+                    <li><span class="highlight">Color:</span> Purple</li>
+                    <li><span class="highlight">Radial Nodes:</span> 2</li>
+                    <li><span class="highlight">Node Positions:</span> r ≈ 1.9a₀, 7.1a₀</li>
+                    <li><span class="highlight">ψ²(0):</span> ≈ 0.001</li>
+                    <li><span class="highlight">Properties:</span> Three lobes, most diffuse</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Quantum Mechanics Visualization | Hydrogen-like Atom Orbitals</p>
+            <p>ψ² represents probability density | Interactive graph updates automatically</p>
+        </footer>
+    </div>
+
+    <script>
+        // Generate data for orbitals
+        const a = 1; // Bohr radius
+        const dataPoints = 400;
+        
+        const r = [];
+        const psi1 = []; // 1s
+        const psi2 = []; // 2s
+        const psi3 = []; // 3s
+        
+        for (let i = 0; i <= dataPoints; i++) {
+            const x = (i / dataPoints) * 20; // 0 to 20 a₀
+            r.push(x);
+            
+            // 1s orbital
+            psi1.push((1/(Math.PI * Math.pow(a, 3))) * Math.exp(-2*x/a));
+            
+            // 2s orbital
+            psi2.push((1/(32 * Math.PI * Math.pow(a, 3))) * Math.pow(2 - x/a, 2) * Math.exp(-x/a));
+            
+            // 3s orbital
+            psi3.push((1/(243 * Math.PI * Math.pow(a, 3))) * Math.pow(27 - 18*(x/a) + 2*Math.pow(x/a, 2), 2) * Math.exp(-2*x/(3*a)));
+        }
+        
+        // Create traces for Plotly
+        const trace1 = {
+            x: r,
+            y: psi1,
+            mode: 'lines',
+            name: '1s orbital',
+            line: {
+                color: '#3b82f6',
+                width: 4,
+                shape: 'spline'
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(59, 130, 246, 0.1)'
+        };
+        
+        const trace2 = {
+            x: r,
+            y: psi2,
+            mode: 'lines',
+            name: '2s orbital',
+            line: {
+                color: '#ef4444',
+                width: 4,
+                shape: 'spline'
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(239, 68, 68, 0.1)'
+        };
+        
+        const trace3 = {
+            x: r,
+            y: psi3,
+            mode: 'lines',
+            name: '3s orbital',
+            line: {
+                color: '#8b5cf6',
+                width: 4,
+                shape: 'spline'
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(139, 92, 246, 0.1)'
+        };
+        
+        // Layout configuration
+        const layout = {
+            title: {
+                text: 'Probability Density ψ² vs Distance from Nucleus',
+                font: {
+                    size: 20,
+                    color: '#f8fafc'
+                }
+            },
+            paper_bgcolor: 'rgba(30, 41, 59, 0)',
+            plot_bgcolor: 'rgba(30, 41, 59, 0.3)',
+            xaxis: {
+                title: {
+                    text: 'Distance from nucleus (r in units of a₀)',
+                    font: {
+                        size: 14,
+                        color: '#94a3b8'
+                    }
+                },
+                gridcolor: '#475569',
+                zerolinecolor: '#64748b',
+                linecolor: '#64748b',
+                tickfont: {
+                    color: '#cbd5e1'
+                },
+                range: [0, 20]
+            },
+            yaxis: {
+                title: {
+                    text: 'Probability Density ψ²(r)',
+                    font: {
+                        size: 14,
+                        color: '#94a3b8'
+                    }
+                },
+                gridcolor: '#475569',
+                zerolinecolor: '#64748b',
+                linecolor: '#64748b',
+                tickfont: {
+                    color: '#cbd5e1'
+                },
+                range: [0, 0.35]
+            },
+            legend: {
+                font: {
+                    color: '#cbd5e1'
+                },
+                bgcolor: 'rgba(30, 41, 59, 0.5)',
+                bordercolor: '#475569'
+            },
+            hovermode: 'x unified',
+            margin: {
+                l: 80,
+                r: 50,
+                t: 80,
+                b: 80
+            }
+        };
+        
+        // Configuration for interactivity
+        const config = {
+            responsive: true,
+            displayModeBar: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+            modeBarButtonsToAdd: ['drawline', 'drawopenpath', 'eraseshape']
+        };
+        
+        // Create the plot
+        Plotly.newPlot('plot', [trace1, trace2, trace3], layout, config);
+        
+        // Add hover information
+        document.getElementById('plot').on('plotly_hover', function(data) {
+            const point = data.points[0];
+            console.log(`r = ${point.x.toFixed(2)} a₀, ψ² = ${point.y.toFixed(6)}`);
+        });
+        
+        // Initial log
+        console.log('Hydrogen Orbitals Visualization Loaded');
+        console.log('Key Features:');
+        console.log('- 1s: No nodes, maximum at nucleus');
+        console.log('- 2s: One radial node at r = 2a₀');
+        console.log('- 3s: Two radial nodes at r ≈ 1.9a₀ and 7.1a₀');
+    </script>
+</body>
+</html>
